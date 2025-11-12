@@ -67,6 +67,9 @@
         .header-content {
             position: relative;
             z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
         
         h1 {
@@ -87,6 +90,185 @@
             font-size: 3rem;
             margin-bottom: 20px;
             color: var(--accent);
+        }
+        
+        /* 登录注册模态框样式 */
+        .auth-modal {
+            display: flex;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .auth-modal-content {
+            background-color: var(--bg-white);
+            padding: 30px;
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            border-top: 5px solid var(--primary);
+            animation: modalAppear 0.3s ease;
+        }
+        
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #F0F0F0;
+        }
+        
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            border-bottom: 3px solid transparent;
+        }
+        
+        .auth-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        
+        .auth-form {
+            display: none;
+        }
+        
+        .auth-form.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .auth-form-group {
+            margin-bottom: 20px;
+        }
+        
+        .auth-form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        
+        .auth-form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #E0E0E0;
+            border-radius: 8px;
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+        
+        .auth-form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.2);
+        }
+        
+        .auth-error {
+            color: #e74c3c;
+            font-size: 0.9rem;
+            margin-top: 8px;
+            display: none;
+        }
+        
+        .auth-success {
+            color: #27ae60;
+            font-size: 0.9rem;
+            margin-top: 8px;
+            display: none;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            color: white;
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .user-menu {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .user-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: white;
+            min-width: 180px;
+            box-shadow: var(--shadow);
+            border-radius: var(--radius);
+            z-index: 100;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        
+        .user-dropdown.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .user-dropdown-item {
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            border-bottom: 1px solid #F0F0F0;
+            color: var(--text-dark);
+        }
+        
+        .user-dropdown-item:last-child {
+            border-bottom: none;
+        }
+        
+        .user-dropdown-item:hover {
+            background: var(--bg-light);
+        }
+        
+        .user-dropdown-item i {
+            width: 16px;
+            text-align: center;
         }
         
         .tabs-container {
@@ -662,7 +844,7 @@
             flex-wrap: wrap;
         }
         
-        /* 打印样式 - 修复版 */
+        /* 打印样式 */
         @media print {
             body * {
                 visibility: hidden;
@@ -939,7 +1121,7 @@
             display: none;
         }
         
-        /* 新增样式：菜品数量配置 */
+        /* 菜品数量配置 */
         .dish-count-config {
             background: linear-gradient(to bottom, var(--bg-light), var(--bg-white));
             padding: 25px;
@@ -1080,7 +1262,54 @@
     </style>
 </head>
 <body>
-    <div class="container">
+    <!-- 登录注册模态框 -->
+    <div class="auth-modal" id="auth-modal">
+        <div class="auth-modal-content">
+            <div class="auth-tabs">
+                <div class="auth-tab active" data-form="login-form">登录</div>
+                <div class="auth-tab" data-form="register-form">注册</div>
+            </div>
+            
+            <div class="auth-form active" id="login-form">
+                <div class="auth-form-group">
+                    <label for="login-username">用户名</label>
+                    <input type="text" id="login-username" placeholder="请输入用户名">
+                </div>
+                <div class="auth-form-group">
+                    <label for="login-password">密码</label>
+                    <input type="password" id="login-password" placeholder="请输入密码">
+                </div>
+                <div class="auth-error" id="login-error">用户名或密码错误</div>
+                <button class="btn" id="login-btn" style="width: 100%;">
+                    <i class="fas fa-sign-in-alt"></i>
+                    登录
+                </button>
+            </div>
+            
+            <div class="auth-form" id="register-form">
+                <div class="auth-form-group">
+                    <label for="register-username">用户名</label>
+                    <input type="text" id="register-username" placeholder="请输入用户名">
+                </div>
+                <div class="auth-form-group">
+                    <label for="register-password">密码</label>
+                    <input type="password" id="register-password" placeholder="请输入密码">
+                </div>
+                <div class="auth-form-group">
+                    <label for="confirm-password">确认密码</label>
+                    <input type="password" id="confirm-password" placeholder="请再次输入密码">
+                </div>
+                <div class="auth-error" id="register-error">注册失败，请检查输入</div>
+                <div class="auth-success" id="register-success">注册成功！</div>
+                <button class="btn" id="register-btn" style="width: 100%;">
+                    <i class="fas fa-user-plus"></i>
+                    注册
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" id="main-container" style="display: none;">
         <header>
             <div class="header-content">
                 <div class="header-icon">
@@ -1088,6 +1317,23 @@
                 </div>
                 <h1 id="system-title">美味菜谱管理系统</h1>
                 <p class="subtitle">轻松规划每周菜单，享受多样美食体验</p>
+                
+                <!-- 用户信息区域 -->
+                <div class="user-info">
+                    <div class="user-menu">
+                        <div class="user-avatar" id="user-avatar">U</div>
+                        <div class="user-dropdown" id="user-dropdown">
+                            <div class="user-dropdown-item" id="user-profile">
+                                <i class="fas fa-user"></i>
+                                <span id="dropdown-username">用户名</span>
+                            </div>
+                            <div class="user-dropdown-item" id="logout-menu-item">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>退出登录</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </header>
 
@@ -1203,7 +1449,7 @@
                 </h2>
                 <p class="section-desc">一键生成多样化的一周菜谱，确保菜品不重复（素菜除外）。</p>
                 
-                <!-- 新增菜品数量配置区域 -->
+                <!-- 菜品数量配置区域 -->
                 <div class="dish-count-config">
                     <h3 class="dish-count-title">
                         <i class="fas fa-cog"></i>
@@ -1251,7 +1497,7 @@
                 </div>
             </div>
 
-            <!-- 新增设置页面 -->
+            <!-- 设置页面 -->
             <div class="tab-content" id="settings">
                 <h2 class="section-title">
                     <i class="fas fa-cog"></i>
@@ -1620,13 +1866,11 @@
             { name: "米饭+例汤", price: "2元", category: "主食" }
         ];
 
-        // 菜品数据库
+        // 全局变量
+        let users = {};
+        let currentUser = null;
         let dishes = [...defaultDishes];
-
-        // 当前周菜谱数据
         let currentWeekMenu = {};
-
-        // 菜品数量配置
         let dishCountConfig = {
             meat: 6,
             semiMeat: 7,
@@ -1634,302 +1878,327 @@
             soup: 3,
             staple: 1
         };
-
-        // 系统设置
         let systemSettings = {
             systemName: "美味菜谱管理系统"
         };
-
-        // 当前选择的菜品信息
         let currentSelection = {
             day: '',
             category: '',
             currentDishName: '',
             selectedDish: null
         };
-
-        // 管理员密码
         const ADMIN_PASSWORD = "admin123";
+        const SESSION_TIMEOUT = 10 * 60 * 1000; // 10分钟
 
-        // 初始化页面
-        document.addEventListener('DOMContentLoaded', function() {
-            // 加载保存的数据
-            loadData();
-            
-            // 初始化标签页切换
-            initTabs();
-            
-            // 初始化菜品数据库表格
-            renderDishTable();
-            
-            // 添加菜品功能
-            document.getElementById('add-dish-btn').addEventListener('click', addNewDish);
-            
-            // 生成菜谱功能
-            document.getElementById('generate-menu-btn').addEventListener('click', generateWeeklyMenu);
-            
-            // 保存菜品数量配置
-            document.getElementById('save-count-btn').addEventListener('click', saveDishCountConfig);
-            
-            // 保存系统设置
-            document.getElementById('save-settings-btn').addEventListener('click', function() {
-                document.getElementById('settings-password-modal').style.display = 'flex';
-                document.getElementById('settings-admin-password').focus();
-            });
-            
-            // 初始化当前周菜谱
-            initializeCurrentWeekMenu();
-            
-            // 初始化模态框事件
-            initModalEvents();
-            
-            // 初始化导入导出功能
-            initImportExport();
-            
-            // 初始化打印导出功能
-            initPrintExport();
-            
-            // 初始化批量导入导出功能
-            initBatchImportExport();
-            
-            // 初始化CSV文件上传功能
-            initCSVUpload();
-            
-            // 初始化密码验证功能
-            initPasswordVerification();
-            
-            // 初始化打印预览功能
-            initPrintPreview();
-            
-            // 更新周日期显示
-            updateWeekDateDisplay();
-            
-            // 初始化系统设置密码验证
-            initSettingsPasswordVerification();
-        });
-
-        // 初始化系统设置密码验证
-        function initSettingsPasswordVerification() {
-            const passwordModal = document.getElementById('settings-password-modal');
-            const closeBtn = document.getElementById('close-settings-password-modal');
-            const cancelBtn = document.getElementById('cancel-settings-password');
-            const confirmBtn = document.getElementById('confirm-settings-password');
-            const passwordInput = document.getElementById('settings-admin-password');
-            const passwordError = document.getElementById('settings-password-error');
-            
-            // 关闭模态框
-            closeBtn.addEventListener('click', () => {
-                passwordModal.style.display = 'none';
-                passwordInput.value = '';
-                passwordError.style.display = 'none';
-            });
-            
-            cancelBtn.addEventListener('click', () => {
-                passwordModal.style.display = 'none';
-                passwordInput.value = '';
-                passwordError.style.display = 'none';
-            });
-            
-            // 确认密码
-            confirmBtn.addEventListener('click', () => {
-                const password = passwordInput.value.trim();
-                
-                if (password === ADMIN_PASSWORD) {
-                    // 密码正确，保存系统设置
-                    saveSystemSettings();
-                    passwordModal.style.display = 'none';
-                    passwordInput.value = '';
-                    passwordError.style.display = 'none';
-                } else {
-                    // 密码错误
-                    passwordError.style.display = 'block';
-                    passwordInput.value = '';
-                    passwordInput.focus();
-                }
-            });
-            
-            // 按Enter键确认
-            passwordInput.addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
-                    confirmBtn.click();
-                }
-            });
-        }
-
-        // 更新周日期显示
-        function updateWeekDateDisplay() {
-            const currentDate = new Date();
-            const startOfWeek = new Date(currentDate);
-            startOfWeek.setDate(currentDate.getDate() - currentDate.getDay() + 1); // 设置为本周一
-            
-            const endOfWeek = new Date(startOfWeek);
-            endOfWeek.setDate(startOfWeek.getDate() + 6); // 设置为本周日
-            
-            const formatDate = (date) => {
-                return `${date.getMonth() + 1}月${date.getDate()}日`;
-            };
-            
-            const weekTitle = `本周菜谱 (${formatDate(startOfWeek)} - ${formatDate(endOfWeek)})`;
-            document.getElementById('current-week-title').textContent = weekTitle;
-        }
-
-        // 保存系统设置
-        function saveSystemSettings() {
-            const systemName = document.getElementById('system-name').value.trim();
-            
-            if (systemName) {
-                systemSettings.systemName = systemName;
-                document.getElementById('system-title').textContent = systemName;
-                document.title = systemName;
-                
-                saveData();
-                showSaveIndicator();
-                alert('系统设置已保存！');
-            } else {
-                alert('请输入系统名称！');
+        // 用户管理功能
+        function loadUsers() {
+            const savedUsers = localStorage.getItem('users');
+            if (savedUsers) {
+                users = JSON.parse(savedUsers);
             }
         }
-
-        // 初始化打印预览功能
-        function initPrintPreview() {
-            document.getElementById('preview-print').addEventListener('click', showPrintPreview);
-            document.getElementById('print-from-preview').addEventListener('click', function() {
-                window.print();
+        
+        function saveUsers() {
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+        
+        function initAuth() {
+            loadUsers();
+            
+            // 检查是否有已登录用户和会话是否过期
+            const savedUser = localStorage.getItem('currentUser');
+            const loginTime = localStorage.getItem('loginTime');
+            
+            if (savedUser && loginTime) {
+                const currentTime = new Date().getTime();
+                const timeDiff = currentTime - parseInt(loginTime);
+                
+                if (timeDiff < SESSION_TIMEOUT) {
+                    // 会话未过期
+                    currentUser = JSON.parse(savedUser);
+                    showMainApp();
+                    
+                    // 更新登录时间
+                    localStorage.setItem('loginTime', currentTime.toString());
+                } else {
+                    // 会话已过期，清除登录状态
+                    localStorage.removeItem('currentUser');
+                    localStorage.removeItem('loginTime');
+                    showAuthModal();
+                }
+            } else {
+                showAuthModal();
+            }
+            
+            initAuthModal();
+            initUserMenu();
+        }
+        
+        function showAuthModal() {
+            document.getElementById('auth-modal').style.display = 'flex';
+            document.getElementById('main-container').style.display = 'none';
+        }
+        
+        function showMainApp() {
+            document.getElementById('auth-modal').style.display = 'none';
+            document.getElementById('main-container').style.display = 'block';
+            updateUserUI();
+            loadUserData();
+            initializeApp();
+        }
+        
+        function updateUserUI() {
+            if (currentUser) {
+                const avatar = document.getElementById('user-avatar');
+                avatar.textContent = currentUser.username.charAt(0).toUpperCase();
+                document.getElementById('dropdown-username').textContent = currentUser.username;
+            }
+        }
+        
+        function initAuthModal() {
+            document.querySelectorAll('.auth-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+                    
+                    this.classList.add('active');
+                    const formId = this.getAttribute('data-form');
+                    document.getElementById(formId).classList.add('active');
+                    
+                    document.querySelectorAll('.auth-error').forEach(error => {
+                        error.style.display = 'none';
+                    });
+                    document.getElementById('register-success').style.display = 'none';
+                });
             });
-            document.getElementById('close-preview').addEventListener('click', function() {
-                document.getElementById('print-preview-modal').style.display = 'none';
+            
+            document.getElementById('login-btn').addEventListener('click', login);
+            document.getElementById('register-btn').addEventListener('click', register);
+            
+            document.getElementById('login-password').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') login();
+            });
+            
+            document.getElementById('confirm-password').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') register();
             });
         }
-
-        // 显示打印预览
-        function showPrintPreview() {
-            const previewContent = document.getElementById('print-preview-content');
-            const currentWeekMenuElement = document.getElementById('current-week-menu');
+        
+        function login() {
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            const errorElement = document.getElementById('login-error');
             
-            // 克隆菜单内容
-            const menuClone = currentWeekMenuElement.cloneNode(true);
+            if (!username || !password) {
+                errorElement.textContent = '请输入用户名和密码';
+                errorElement.style.display = 'block';
+                return;
+            }
             
-            // 移除不需要在打印中显示的元素
-            const buttons = menuClone.querySelectorAll('.btn, .edit-btn, .add-custom-dish-btn, .day-menu-actions');
-            buttons.forEach(button => {
-                button.remove();
-            });
-            
-            // 更新预览内容
-            previewContent.innerHTML = '';
-            previewContent.appendChild(menuClone);
-            
-            // 显示预览模态框
-            document.getElementById('print-preview-modal').style.display = 'flex';
+            if (users[username] && users[username].password === password) {
+                currentUser = {
+                    username: username,
+                    dishes: users[username].dishes || [...defaultDishes],
+                    currentWeekMenu: users[username].currentWeekMenu || {},
+                    dishCountConfig: users[username].dishCountConfig || dishCountConfig,
+                    systemSettings: users[username].systemSettings || systemSettings
+                };
+                
+                // 保存登录状态和时间戳
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                localStorage.setItem('loginTime', new Date().getTime().toString());
+                
+                showMainApp();
+            } else {
+                errorElement.textContent = '用户名或密码错误';
+                errorElement.style.display = 'block';
+            }
         }
-
-        // 保存菜品数量配置
-        function saveDishCountConfig() {
-            dishCountConfig = {
-                meat: parseInt(document.getElementById('meat-count').value) || 6,
-                semiMeat: parseInt(document.getElementById('semi-meat-count').value) || 7,
-                veg: parseInt(document.getElementById('veg-count').value) || 5,
-                soup: parseInt(document.getElementById('soup-count').value) || 3,
-                staple: parseInt(document.getElementById('staple-count').value) || 1
+        
+        function register() {
+            const username = document.getElementById('register-username').value.trim();
+            const password = document.getElementById('register-password').value.trim();
+            const confirmPassword = document.getElementById('confirm-password').value.trim();
+            const errorElement = document.getElementById('register-error');
+            const successElement = document.getElementById('register-success');
+            
+            if (!username || !password || !confirmPassword) {
+                errorElement.textContent = '请填写所有字段';
+                errorElement.style.display = 'block';
+                successElement.style.display = 'none';
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                errorElement.textContent = '两次输入的密码不一致';
+                errorElement.style.display = 'block';
+                successElement.style.display = 'none';
+                return;
+            }
+            
+            if (users[username]) {
+                errorElement.textContent = '用户名已存在';
+                errorElement.style.display = 'block';
+                successElement.style.display = 'none';
+                return;
+            }
+            
+            users[username] = {
+                password: password,
+                dishes: [...defaultDishes],
+                currentWeekMenu: {},
+                dishCountConfig: dishCountConfig,
+                systemSettings: systemSettings
             };
             
-            saveData();
-            showSaveIndicator();
-            alert('菜品数量配置已保存！');
+            saveUsers();
+            errorElement.style.display = 'none';
+            successElement.style.display = 'block';
+            
+            document.getElementById('register-username').value = '';
+            document.getElementById('register-password').value = '';
+            document.getElementById('confirm-password').value = '';
+            
+            setTimeout(() => {
+                document.querySelector('.auth-tab[data-form="login-form"]').click();
+                document.getElementById('login-username').value = username;
+                document.getElementById('login-username').focus();
+            }, 2000);
         }
-
-        // 保存数据到本地存储
+        
+        function initUserMenu() {
+            const avatar = document.getElementById('user-avatar');
+            const dropdown = document.getElementById('user-dropdown');
+            
+            avatar.addEventListener('click', function(e) {
+                e.stopPropagation();
+                dropdown.classList.toggle('active');
+            });
+            
+            document.addEventListener('click', function() {
+                dropdown.classList.remove('active');
+            });
+            
+            // 修复退出登录按钮事件
+            document.getElementById('logout-menu-item').addEventListener('click', logout);
+        }
+        
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                if (currentUser) {
+                    users[currentUser.username] = {
+                        password: users[currentUser.username].password,
+                        dishes: dishes,
+                        currentWeekMenu: currentWeekMenu,
+                        dishCountConfig: dishCountConfig,
+                        systemSettings: systemSettings
+                    };
+                    saveUsers();
+                }
+                
+                currentUser = null;
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('loginTime');
+                showAuthModal();
+                
+                document.getElementById('login-username').value = '';
+                document.getElementById('login-password').value = '';
+                document.getElementById('login-error').style.display = 'none';
+            }
+        }
+        
+        function loadUserData() {
+            if (currentUser) {
+                dishes = currentUser.dishes;
+                currentWeekMenu = currentUser.currentWeekMenu;
+                dishCountConfig = currentUser.dishCountConfig;
+                systemSettings = currentUser.systemSettings;
+                
+                document.getElementById('system-title').textContent = systemSettings.systemName;
+                document.title = systemSettings.systemName;
+                document.getElementById('system-name').value = systemSettings.systemName;
+                
+                document.getElementById('meat-count').value = dishCountConfig.meat;
+                document.getElementById('semi-meat-count').value = dishCountConfig.semiMeat;
+                document.getElementById('veg-count').value = dishCountConfig.veg;
+                document.getElementById('soup-count').value = dishCountConfig.soup;
+                document.getElementById('staple-count').value = dishCountConfig.staple;
+            }
+        }
+        
+        function saveUserData() {
+            if (currentUser) {
+                currentUser.dishes = dishes;
+                currentUser.currentWeekMenu = currentWeekMenu;
+                currentUser.dishCountConfig = dishCountConfig;
+                currentUser.systemSettings = systemSettings;
+                
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                users[currentUser.username] = {
+                    password: users[currentUser.username].password,
+                    dishes: dishes,
+                    currentWeekMenu: currentWeekMenu,
+                    dishCountConfig: dishCountConfig,
+                    systemSettings: systemSettings
+                };
+                saveUsers();
+            }
+        }
+        
+        // 原有的应用功能
         function saveData() {
             try {
-                localStorage.setItem('dishes', JSON.stringify(dishes));
-                localStorage.setItem('currentWeekMenu', JSON.stringify(currentWeekMenu));
-                localStorage.setItem('dishCountConfig', JSON.stringify(dishCountConfig));
-                localStorage.setItem('systemSettings', JSON.stringify(systemSettings));
+                saveUserData();
                 showSaveIndicator();
             } catch (e) {
                 console.error('保存数据失败:', e);
                 alert('保存数据失败，可能是存储空间不足');
             }
         }
-
-        // 从本地存储加载数据
+        
         function loadData() {
-            try {
-                const savedDishes = localStorage.getItem('dishes');
-                const savedMenu = localStorage.getItem('currentWeekMenu');
-                const savedConfig = localStorage.getItem('dishCountConfig');
-                const savedSettings = localStorage.getItem('systemSettings');
-                
-                if (savedDishes) {
-                    dishes = JSON.parse(savedDishes);
-                }
-                
-                if (savedMenu) {
-                    currentWeekMenu = JSON.parse(savedMenu);
-                }
-                
-                if (savedConfig) {
-                    dishCountConfig = JSON.parse(savedConfig);
-                    
-                    // 更新输入框的值
-                    document.getElementById('meat-count').value = dishCountConfig.meat;
-                    document.getElementById('semi-meat-count').value = dishCountConfig.semiMeat;
-                    document.getElementById('veg-count').value = dishCountConfig.veg;
-                    document.getElementById('soup-count').value = dishCountConfig.soup;
-                    document.getElementById('staple-count').value = dishCountConfig.staple;
-                }
-                
-                if (savedSettings) {
-                    systemSettings = JSON.parse(savedSettings);
-                    
-                    // 更新系统名称
-                    document.getElementById('system-title').textContent = systemSettings.systemName;
-                    document.title = systemSettings.systemName;
-                    document.getElementById('system-name').value = systemSettings.systemName;
-                }
-            } catch (e) {
-                console.error('加载数据失败:', e);
-                alert('加载保存的数据失败，将使用默认数据');
-            }
+            // 现在通过用户认证系统加载数据
         }
-
-        // 显示保存提示
-        function showSaveIndicator() {
-            const indicator = document.getElementById('save-indicator');
-            indicator.classList.add('show');
-            
-            setTimeout(() => {
-                indicator.classList.remove('show');
-            }, 2000);
+        
+        function initializeApp() {
+            loadData();
+            initTabs();
+            renderDishTable();
+            document.getElementById('add-dish-btn').addEventListener('click', addNewDish);
+            document.getElementById('generate-menu-btn').addEventListener('click', generateWeeklyMenu);
+            document.getElementById('save-count-btn').addEventListener('click', saveDishCountConfig);
+            document.getElementById('save-settings-btn').addEventListener('click', function() {
+                document.getElementById('settings-password-modal').style.display = 'flex';
+                document.getElementById('settings-admin-password').focus();
+            });
+            initializeCurrentWeekMenu();
+            initModalEvents();
+            initImportExport();
+            initPrintExport();
+            initBatchImportExport();
+            initCSVUpload();
+            initPasswordVerification();
+            initPrintPreview();
+            updateWeekDateDisplay();
+            initSettingsPasswordVerification();
         }
-
+        
         // 初始化标签页切换
         function initTabs() {
             const tabs = document.querySelectorAll('.tab');
             tabs.forEach(tab => {
                 tab.addEventListener('click', function() {
-                    // 移除所有标签和内容的active类
                     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
                     document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
                     
-                    // 为当前标签和对应内容添加active类
                     this.classList.add('active');
                     const tabId = this.getAttribute('data-tab');
                     document.getElementById(tabId).classList.add('active');
                 });
             });
         }
-
-        // 初始化当前周菜谱
-        function initializeCurrentWeekMenu() {
-            // 如果已有菜谱，则使用现有菜谱，否则生成新菜谱
-            if (Object.keys(currentWeekMenu).length === 0) {
-                generateWeeklyMenu();
-            } else {
-                renderCurrentWeekMenu();
-            }
-        }
-
+        
         // 渲染菜品表格
         function renderDishTable() {
             const tableBody = document.getElementById('dish-table-body');
@@ -1938,7 +2207,6 @@
             dishes.forEach((dish, index) => {
                 const row = document.createElement('tr');
                 
-                // 根据类别添加对应的样式类
                 let categoryClass = '';
                 switch(dish.category) {
                     case '荤菜': categoryClass = 'category-meat'; break;
@@ -1964,545 +2232,7 @@
                 tableBody.appendChild(row);
             });
         }
-
-        // 渲染当前周菜谱
-        function renderCurrentWeekMenu() {
-            const menuContainer = document.getElementById('current-week-menu');
-            menuContainer.innerHTML = '';
-            
-            // 定义一周的日期
-            const weekDays = ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'];
-            
-            // 为每一天生成菜单
-            weekDays.forEach(day => {
-                if (!currentWeekMenu[day]) return;
-                
-                const dayMenu = document.createElement('div');
-                dayMenu.className = 'day-menu';
-                
-                // 添加打印按钮
-                const dayMenuHeader = document.createElement('div');
-                dayMenuHeader.className = 'day-menu-header';
-                dayMenuHeader.innerHTML = `
-                    <h3>
-                        <i class="far fa-calendar-alt"></i>
-                        ${day}
-                    </h3>
-                    <div class="day-menu-actions">
-                        <button class="btn btn-print print-day-btn" data-day="${day}" style="padding: 8px 15px;">
-                            <i class="fas fa-print"></i>
-                            打印
-                        </button>
-                    </div>
-                `;
-                dayMenu.appendChild(dayMenuHeader);
-                
-                // 添加荤菜
-                const meatCategory = document.createElement('div');
-                meatCategory.className = 'category';
-                
-                const meatHeader = document.createElement('div');
-                meatHeader.className = 'category-header';
-                meatHeader.innerHTML = `
-                    <h4>
-                        <i class="fas fa-drumstick-bite"></i>
-                        荤菜 (${currentWeekMenu[day].meat.length}道)
-                    </h4>
-                    <button class="add-custom-dish-btn" data-day="${day}" data-category="meat">
-                        <i class="fas fa-plus"></i>
-                        添加菜品
-                    </button>
-                `;
-                meatCategory.appendChild(meatHeader);
-                
-                currentWeekMenu[day].meat.forEach((dish, index) => {
-                    const menuItem = document.createElement('div');
-                    menuItem.className = 'menu-item';
-                    menuItem.innerHTML = `
-                        <span>${dish.name}</span>
-                        <div>
-                            <span class="price">${dish.price}</span>
-                            <button class="edit-btn" onclick="openDishModal('${day}', 'meat', '${dish.name}')">
-                                <i class="fas fa-exchange-alt"></i>
-                                更换
-                            </button>
-                            <button class="edit-btn" onclick="removeCustomDish('${day}', 'meat', ${index})" style="margin-left: 5px;">
-                                <i class="fas fa-trash"></i>
-                                删除
-                            </button>
-                        </div>
-                    `;
-                    meatCategory.appendChild(menuItem);
-                });
-                dayMenu.appendChild(meatCategory);
-                
-                // 添加半荤菜
-                const semiMeatCategory = document.createElement('div');
-                semiMeatCategory.className = 'category';
-                
-                const semiMeatHeader = document.createElement('div');
-                semiMeatHeader.className = 'category-header';
-                semiMeatHeader.innerHTML = `
-                    <h4>
-                        <i class="fas fa-balance-scale"></i>
-                        半荤菜 (${currentWeekMenu[day].semiMeat.length}道)
-                    </h4>
-                    <button class="add-custom-dish-btn" data-day="${day}" data-category="semiMeat">
-                        <i class="fas fa-plus"></i>
-                        添加菜品
-                    </button>
-                `;
-                semiMeatCategory.appendChild(semiMeatHeader);
-                
-                currentWeekMenu[day].semiMeat.forEach((dish, index) => {
-                    const menuItem = document.createElement('div');
-                    menuItem.className = 'menu-item';
-                    menuItem.innerHTML = `
-                        <span>${dish.name}</span>
-                        <div>
-                            <span class="price">${dish.price}</span>
-                            <button class="edit-btn" onclick="openDishModal('${day}', 'semiMeat', '${dish.name}')">
-                                <i class="fas fa-exchange-alt"></i>
-                                更换
-                            </button>
-                            <button class="edit-btn" onclick="removeCustomDish('${day}', 'semiMeat', ${index})" style="margin-left: 5px;">
-                                <i class="fas fa-trash"></i>
-                                删除
-                            </button>
-                        </div>
-                    `;
-                    semiMeatCategory.appendChild(menuItem);
-                });
-                dayMenu.appendChild(semiMeatCategory);
-                
-                // 添加素菜
-                const vegCategory = document.createElement('div');
-                vegCategory.className = 'category';
-                
-                const vegHeader = document.createElement('div');
-                vegHeader.className = 'category-header';
-                vegHeader.innerHTML = `
-                    <h4>
-                        <i class="fas fa-leaf"></i>
-                        素菜 (${currentWeekMenu[day].veg.length}道)
-                    </h4>
-                    <button class="add-custom-dish-btn" data-day="${day}" data-category="veg">
-                        <i class="fas fa-plus"></i>
-                        添加菜品
-                    </button>
-                `;
-                vegCategory.appendChild(vegHeader);
-                
-                currentWeekMenu[day].veg.forEach((dish, index) => {
-                    const menuItem = document.createElement('div');
-                    menuItem.className = 'menu-item';
-                    menuItem.innerHTML = `
-                        <span>${dish.name}</span>
-                        <div>
-                            <span class="price">${dish.price}</span>
-                            <button class="edit-btn" onclick="openDishModal('${day}', 'veg', '${dish.name}')">
-                                <i class="fas fa-exchange-alt"></i>
-                                更换
-                            </button>
-                            <button class="edit-btn" onclick="removeCustomDish('${day}', 'veg', ${index})" style="margin-left: 5px;">
-                                <i class="fas fa-trash"></i>
-                                删除
-                            </button>
-                        </div>
-                    `;
-                    vegCategory.appendChild(menuItem);
-                });
-                dayMenu.appendChild(vegCategory);
-                
-                // 添加炖罐
-                const soupCategory = document.createElement('div');
-                soupCategory.className = 'category';
-                
-                const soupHeader = document.createElement('div');
-                soupHeader.className = 'category-header';
-                soupHeader.innerHTML = `
-                    <h4>
-                        <i class="fas fa-utensil-spoon"></i>
-                        炖罐 (${currentWeekMenu[day].soup.length}道)
-                    </h4>
-                    <button class="add-custom-dish-btn" data-day="${day}" data-category="soup">
-                        <i class="fas fa-plus"></i>
-                        添加菜品
-                    </button>
-                `;
-                soupCategory.appendChild(soupHeader);
-                
-                currentWeekMenu[day].soup.forEach((dish, index) => {
-                    const menuItem = document.createElement('div');
-                    menuItem.className = 'menu-item';
-                    menuItem.innerHTML = `
-                        <span>${dish.name}</span>
-                        <div>
-                            <span class="price">${dish.price}</span>
-                            <button class="edit-btn" onclick="openDishModal('${day}', 'soup', '${dish.name}')">
-                                <i class="fas fa-exchange-alt"></i>
-                                更换
-                            </button>
-                            <button class="edit-btn" onclick="removeCustomDish('${day}', 'soup', ${index})" style="margin-left: 5px;">
-                                <i class="fas fa-trash"></i>
-                                删除
-                            </button>
-                        </div>
-                    `;
-                    soupCategory.appendChild(menuItem);
-                });
-                dayMenu.appendChild(soupCategory);
-                
-                // 添加主食
-                const stapleCategory = document.createElement('div');
-                stapleCategory.className = 'category';
-                
-                const stapleHeader = document.createElement('div');
-                stapleHeader.className = 'category-header';
-                stapleHeader.innerHTML = `
-                    <h4>
-                        <i class="fas fa-bread-slice"></i>
-                        主食 (${currentWeekMenu[day].staple.length}道)
-                    </h4>
-                    <button class="add-custom-dish-btn" data-day="${day}" data-category="staple">
-                        <i class="fas fa-plus"></i>
-                        添加菜品
-                    </button>
-                `;
-                stapleCategory.appendChild(stapleHeader);
-                
-                currentWeekMenu[day].staple.forEach((dish, index) => {
-                    const menuItem = document.createElement('div');
-                    menuItem.className = 'menu-item';
-                    menuItem.innerHTML = `
-                        <span>${dish.name}</span>
-                        <div>
-                            <span class="price">${dish.price}</span>
-                            <button class="edit-btn" onclick="openDishModal('${day}', 'staple', '${dish.name}')">
-                                <i class="fas fa-exchange-alt"></i>
-                                更换
-                            </button>
-                            <button class="edit-btn" onclick="removeCustomDish('${day}', 'staple', ${index})" style="margin-left: 5px;">
-                                <i class="fas fa-trash"></i>
-                                删除
-                            </button>
-                        </div>
-                    `;
-                    stapleCategory.appendChild(menuItem);
-                });
-                dayMenu.appendChild(stapleCategory);
-                
-                menuContainer.appendChild(dayMenu);
-            });
-            
-            // 为每日打印按钮添加事件
-            document.querySelectorAll('.print-day-btn').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const day = this.getAttribute('data-day');
-                    printDayMenu(day);
-                });
-            });
-            
-            // 为添加菜品按钮添加事件
-            document.querySelectorAll('.add-custom-dish-btn').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const day = this.getAttribute('data-day');
-                    const category = this.getAttribute('data-category');
-                    showCustomDishForm(day, category, this);
-                });
-            });
-        }
-
-        // 显示自定义菜品表单
-        function showCustomDishForm(day, category, button) {
-            // 隐藏按钮
-            button.style.display = 'none';
-            
-            // 创建表单
-            const form = document.createElement('div');
-            form.className = 'custom-dish-form';
-            form.innerHTML = `
-                <div class="form-row">
-                    <input type="text" placeholder="菜品名称" class="custom-dish-name">
-                    <input type="text" placeholder="价格" class="custom-dish-price">
-                </div>
-                <div class="form-actions">
-                    <button class="btn btn-small btn-secondary cancel-custom-dish">
-                        <i class="fas fa-times"></i>
-                        取消
-                    </button>
-                    <button class="btn btn-small confirm-custom-dish">
-                        <i class="fas fa-check"></i>
-                        添加
-                    </button>
-                </div>
-            `;
-            
-            // 插入表单
-            button.parentNode.parentNode.appendChild(form);
-            
-            // 添加事件监听
-            form.querySelector('.cancel-custom-dish').addEventListener('click', function() {
-                form.remove();
-                button.style.display = 'flex';
-            });
-            
-            form.querySelector('.confirm-custom-dish').addEventListener('click', function() {
-                const nameInput = form.querySelector('.custom-dish-name');
-                const priceInput = form.querySelector('.custom-dish-price');
-                
-                const name = nameInput.value.trim();
-                const price = priceInput.value.trim();
-                
-                if (!name || !price) {
-                    alert('请填写完整的菜品信息！');
-                    return;
-                }
-                
-                // 添加自定义菜品
-                addCustomDish(day, category, name, price);
-                
-                // 移除表单
-                form.remove();
-                button.style.display = 'flex';
-            });
-        }
-
-        // 添加自定义菜品
-        function addCustomDish(day, category, name, price) {
-            if (!currentWeekMenu[day]) {
-                currentWeekMenu[day] = {
-                    meat: [],
-                    semiMeat: [],
-                    veg: [],
-                    soup: [],
-                    staple: []
-                };
-            }
-            
-            // 添加菜品到对应类别
-            currentWeekMenu[day][category].push({
-                name: name,
-                price: price,
-                isCustom: true
-            });
-            
-            // 重新渲染菜单
-            renderCurrentWeekMenu();
-            
-            // 保存数据
-            saveData();
-            
-            alert('自定义菜品添加成功！');
-        }
-
-        // 删除自定义菜品
-        function removeCustomDish(day, category, index) {
-            if (confirm('确定要删除这个菜品吗？')) {
-                currentWeekMenu[day][category].splice(index, 1);
-                renderCurrentWeekMenu();
-                saveData();
-                alert('菜品已删除！');
-            }
-        }
-
-        // 打印单日菜单
-        function printDayMenu(day) {
-            // 创建打印内容
-            const printContent = document.createElement('div');
-            printContent.className = 'print-area';
-            
-            // 添加标题
-            const title = document.createElement('h2');
-            title.textContent = `${day} 菜单`;
-            title.style.textAlign = 'center';
-            title.style.marginBottom = '20px';
-            printContent.appendChild(title);
-            
-            // 添加日期
-            const date = document.createElement('p');
-            date.textContent = `日期: ${new Date().toLocaleDateString('zh-CN')}`;
-            date.style.textAlign = 'center';
-            date.style.marginBottom = '30px';
-            printContent.appendChild(date);
-            
-            // 添加菜单内容
-            if (currentWeekMenu[day]) {
-                // 荤菜
-                const meatSection = document.createElement('div');
-                meatSection.innerHTML = '<h3>荤菜</h3>';
-                currentWeekMenu[day].meat.forEach(dish => {
-                    const item = document.createElement('p');
-                    item.textContent = `${dish.name} - ${dish.price}`;
-                    meatSection.appendChild(item);
-                });
-                printContent.appendChild(meatSection);
-                
-                // 半荤菜
-                const semiMeatSection = document.createElement('div');
-                semiMeatSection.innerHTML = '<h3>半荤菜</h3>';
-                currentWeekMenu[day].semiMeat.forEach(dish => {
-                    const item = document.createElement('p');
-                    item.textContent = `${dish.name} - ${dish.price}`;
-                    semiMeatSection.appendChild(item);
-                });
-                printContent.appendChild(semiMeatSection);
-                
-                // 素菜
-                const vegSection = document.createElement('div');
-                vegSection.innerHTML = '<h3>素菜</h3>';
-                currentWeekMenu[day].veg.forEach(dish => {
-                    const item = document.createElement('p');
-                    item.textContent = `${dish.name} - ${dish.price}`;
-                    vegSection.appendChild(item);
-                });
-                printContent.appendChild(vegSection);
-                
-                // 炖罐
-                const soupSection = document.createElement('div');
-                soupSection.innerHTML = '<h3>炖罐</h3>';
-                currentWeekMenu[day].soup.forEach(dish => {
-                    const item = document.createElement('p');
-                    item.textContent = `${dish.name} - ${dish.price}`;
-                    soupSection.appendChild(item);
-                });
-                printContent.appendChild(soupSection);
-                
-                // 主食
-                const stapleSection = document.createElement('div');
-                stapleSection.innerHTML = '<h3>主食</h3>';
-                currentWeekMenu[day].staple.forEach(dish => {
-                    const item = document.createElement('p');
-                    item.textContent = `${dish.name} - ${dish.price}`;
-                    stapleSection.appendChild(item);
-                });
-                printContent.appendChild(stapleSection);
-            }
-            
-            // 创建打印窗口
-            const printWindow = window.open('', '_blank');
-            printWindow.document.write(`
-                <html>
-                    <head>
-                        <title>${day} 菜单</title>
-                        <style>
-                            body { font-family: Arial, sans-serif; padding: 20px; }
-                            h2 { color: #333; }
-                            h3 { color: #666; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
-                            p { margin: 5px 0; }
-                        </style>
-                    </head>
-                    <body>
-                        ${printContent.innerHTML}
-                    </body>
-                </html>
-            `);
-            printWindow.document.close();
-            printWindow.print();
-        }
-
-        // 打开更换菜品模态框
-        function openDishModal(day, category, currentDishName) {
-            // 保存当前选择信息
-            currentSelection.day = day;
-            currentSelection.category = category;
-            currentSelection.currentDishName = currentDishName;
-            currentSelection.selectedDish = null;
-            
-            // 获取当前类别所有菜品
-            const categoryMap = {
-                'meat': '荤菜',
-                'semiMeat': '半荤菜',
-                'veg': '素菜',
-                'soup': '炖罐',
-                'staple': '主食'
-            };
-            
-            const categoryName = categoryMap[category];
-            const availableDishes = dishes.filter(d => d.category === categoryName);
-            
-            // 获取本周已使用的菜品（素菜除外）
-            const usedDishes = getUsedDishesForWeek();
-            
-            // 过滤掉已使用的菜品（素菜除外）
-            let selectableDishes = availableDishes;
-            if (category !== 'veg') {
-                selectableDishes = availableDishes.filter(dish => 
-                    !usedDishes.includes(dish.name) || dish.name === currentDishName
-                );
-            }
-            
-            // 更新模态框标题
-            document.getElementById('modal-title').textContent = `更换 ${currentDishName} - 选择${categoryName}`;
-            
-            // 渲染菜品选项
-            const optionsContainer = document.getElementById('dish-options');
-            optionsContainer.innerHTML = '';
-            
-            selectableDishes.forEach(dish => {
-                const dishOption = document.createElement('div');
-                dishOption.className = 'dish-option';
-                if (dish.name === currentDishName) {
-                    dishOption.classList.add('selected');
-                    currentSelection.selectedDish = dish;
-                }
-                dishOption.innerHTML = `
-                    <div><strong>${dish.name}</strong></div>
-                    <span class="price">${dish.price}</span>
-                `;
-                dishOption.addEventListener('click', () => {
-                    // 移除所有选项的选中状态
-                    document.querySelectorAll('.dish-option').forEach(opt => {
-                        opt.classList.remove('selected');
-                    });
-                    // 设置当前选项为选中状态
-                    dishOption.classList.add('selected');
-                    currentSelection.selectedDish = dish;
-                });
-                optionsContainer.appendChild(dishOption);
-            });
-            
-            // 显示模态框
-            document.getElementById('dish-modal').style.display = 'flex';
-        }
-
-        // 替换菜品
-        function replaceDish() {
-            const { day, category, currentDishName, selectedDish } = currentSelection;
-            
-            if (selectedDish && selectedDish.name !== currentDishName) {
-                // 替换菜品
-                const dishIndex = currentWeekMenu[day][category].findIndex(d => d.name === currentDishName);
-                if (dishIndex !== -1) {
-                    currentWeekMenu[day][category][dishIndex] = selectedDish;
-                    renderCurrentWeekMenu();
-                    saveData();
-                    alert('菜品已更换！');
-                }
-            }
-        }
-
-        // 获取本周已使用的菜品（素菜除外）
-        function getUsedDishesForWeek() {
-            const usedDishes = [];
-            const weekDays = ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'];
-            
-            weekDays.forEach(day => {
-                if (currentWeekMenu[day]) {
-                    // 荤菜
-                    currentWeekMenu[day].meat.forEach(dish => usedDishes.push(dish.name));
-                    // 半荤菜
-                    currentWeekMenu[day].semiMeat.forEach(dish => usedDishes.push(dish.name));
-                    // 炖罐
-                    currentWeekMenu[day].soup.forEach(dish => usedDishes.push(dish.name));
-                    // 主食
-                    currentWeekMenu[day].staple.forEach(dish => usedDishes.push(dish.name));
-                }
-            });
-            
-            return usedDishes;
-        }
-
+        
         // 添加新菜品
         function addNewDish() {
             const nameInput = document.getElementById('dish-name');
@@ -2518,29 +2248,22 @@
                 return;
             }
             
-            // 检查是否已存在同名菜品
             if (dishes.some(dish => dish.name === name)) {
                 alert('该菜品已存在！');
                 return;
             }
             
-            // 添加新菜品
             dishes.push({ name, price, category });
-            
-            // 重新渲染表格
             renderDishTable();
-            
-            // 保存数据
             saveData();
             
-            // 清空表单
             nameInput.value = '';
             priceInput.value = '';
             categorySelect.value = '荤菜';
             
             alert('菜品添加成功！');
         }
-
+        
         // 编辑菜品
         function editDish(index) {
             const dish = dishes[index];
@@ -2563,7 +2286,7 @@
             saveData();
             alert('菜品信息已更新！');
         }
-
+        
         // 删除菜品
         function deleteDish(index) {
             if (confirm('确定要删除这个菜品吗？')) {
@@ -2573,57 +2296,44 @@
                 alert('菜品已删除！');
             }
         }
-
+        
         // 生成每周菜谱
         function generateWeeklyMenu() {
-            // 清空当前周菜谱
             currentWeekMenu = {};
             
-            // 按类别分组菜品
             const meatDishes = dishes.filter(d => d.category === '荤菜');
             const semiMeatDishes = dishes.filter(d => d.category === '半荤菜');
             const vegDishes = dishes.filter(d => d.category === '素菜');
             const soupDishes = dishes.filter(d => d.category === '炖罐');
             const stapleDishes = dishes.filter(d => d.category === '主食');
             
-            // 定义一周的日期
             const weekDays = ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'];
-            
-            // 用于跟踪已使用的菜品（素菜除外）
             const usedDishes = [];
             
-            // 为每一天生成菜单
             weekDays.forEach(day => {
                 currentWeekMenu[day] = {
                     meat: getRandomDishes(meatDishes, dishCountConfig.meat, usedDishes),
                     semiMeat: getRandomDishes(semiMeatDishes, dishCountConfig.semiMeat, usedDishes),
-                    veg: getRandomDishes(vegDishes, dishCountConfig.veg, []), // 素菜可以重复，不加入usedDishes
+                    veg: getRandomDishes(vegDishes, dishCountConfig.veg, []),
                     soup: getRandomDishes(soupDishes, dishCountConfig.soup, usedDishes),
                     staple: getRandomDishes(stapleDishes, dishCountConfig.staple, usedDishes)
                 };
                 
-                // 将非素菜添加到已使用列表
                 currentWeekMenu[day].meat.forEach(dish => usedDishes.push(dish.name));
                 currentWeekMenu[day].semiMeat.forEach(dish => usedDishes.push(dish.name));
                 currentWeekMenu[day].soup.forEach(dish => usedDishes.push(dish.name));
                 currentWeekMenu[day].staple.forEach(dish => usedDishes.push(dish.name));
             });
             
-            // 渲染当前周菜谱
             renderCurrentWeekMenu();
-            
-            // 保存数据
             saveData();
-            
             alert('新菜谱已生成！');
         }
-
+        
         // 从数组中随机选择指定数量的不重复元素
         function getRandomDishes(array, count, excludeList) {
-            // 过滤掉已使用的菜品
             const availableDishes = array.filter(dish => !excludeList.includes(dish.name));
             
-            // 如果可用菜品不足，则从所有菜品中选择
             if (availableDishes.length < count) {
                 const shuffled = [...array].sort(() => 0.5 - Math.random());
                 return shuffled.slice(0, count);
@@ -2632,7 +2342,314 @@
             const shuffled = [...availableDishes].sort(() => 0.5 - Math.random());
             return shuffled.slice(0, count);
         }
-
+        
+        // 渲染当前周菜谱
+        function renderCurrentWeekMenu() {
+            const menuContainer = document.getElementById('current-week-menu');
+            menuContainer.innerHTML = '';
+            
+            const weekDays = ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'];
+            
+            weekDays.forEach(day => {
+                if (!currentWeekMenu[day]) return;
+                
+                const dayMenu = document.createElement('div');
+                dayMenu.className = 'day-menu';
+                
+                const dayMenuHeader = document.createElement('div');
+                dayMenuHeader.className = 'day-menu-header';
+                dayMenuHeader.innerHTML = `
+                    <h3>
+                        <i class="far fa-calendar-alt"></i>
+                        ${day}
+                    </h3>
+                    <div class="day-menu-actions">
+                        <button class="btn btn-print print-day-btn" data-day="${day}" style="padding: 8px 15px;">
+                            <i class="fas fa-print"></i>
+                            打印
+                        </button>
+                    </div>
+                `;
+                dayMenu.appendChild(dayMenuHeader);
+                
+                // 荤菜
+                if (currentWeekMenu[day].meat && currentWeekMenu[day].meat.length > 0) {
+                    const meatCategory = document.createElement('div');
+                    meatCategory.className = 'category';
+                    meatCategory.innerHTML = `
+                        <h4>
+                            <i class="fas fa-drumstick-bite"></i>
+                            荤菜 (${currentWeekMenu[day].meat.length}道)
+                        </h4>
+                    `;
+                    
+                    currentWeekMenu[day].meat.forEach((dish, index) => {
+                        const menuItem = document.createElement('div');
+                        menuItem.className = 'menu-item';
+                        menuItem.innerHTML = `
+                            <span>${dish.name}</span>
+                            <div>
+                                <span class="price">${dish.price}</span>
+                                <button class="edit-btn" onclick="openDishModal('${day}', 'meat', '${dish.name}')">
+                                    <i class="fas fa-exchange-alt"></i>
+                                    更换
+                                </button>
+                            </div>
+                        `;
+                        meatCategory.appendChild(menuItem);
+                    });
+                    dayMenu.appendChild(meatCategory);
+                }
+                
+                // 半荤菜
+                if (currentWeekMenu[day].semiMeat && currentWeekMenu[day].semiMeat.length > 0) {
+                    const semiMeatCategory = document.createElement('div');
+                    semiMeatCategory.className = 'category';
+                    semiMeatCategory.innerHTML = `
+                        <h4>
+                            <i class="fas fa-balance-scale"></i>
+                            半荤菜 (${currentWeekMenu[day].semiMeat.length}道)
+                        </h4>
+                    `;
+                    
+                    currentWeekMenu[day].semiMeat.forEach((dish, index) => {
+                        const menuItem = document.createElement('div');
+                        menuItem.className = 'menu-item';
+                        menuItem.innerHTML = `
+                            <span>${dish.name}</span>
+                            <div>
+                                <span class="price">${dish.price}</span>
+                                <button class="edit-btn" onclick="openDishModal('${day}', 'semiMeat', '${dish.name}')">
+                                    <i class="fas fa-exchange-alt"></i>
+                                    更换
+                                </button>
+                            </div>
+                        `;
+                        semiMeatCategory.appendChild(menuItem);
+                    });
+                    dayMenu.appendChild(semiMeatCategory);
+                }
+                
+                // 素菜
+                if (currentWeekMenu[day].veg && currentWeekMenu[day].veg.length > 0) {
+                    const vegCategory = document.createElement('div');
+                    vegCategory.className = 'category';
+                    vegCategory.innerHTML = `
+                        <h4>
+                            <i class="fas fa-leaf"></i>
+                            素菜 (${currentWeekMenu[day].veg.length}道)
+                        </h4>
+                    `;
+                    
+                    currentWeekMenu[day].veg.forEach((dish, index) => {
+                        const menuItem = document.createElement('div');
+                        menuItem.className = 'menu-item';
+                        menuItem.innerHTML = `
+                            <span>${dish.name}</span>
+                            <div>
+                                <span class="price">${dish.price}</span>
+                                <button class="edit-btn" onclick="openDishModal('${day}', 'veg', '${dish.name}')">
+                                    <i class="fas fa-exchange-alt"></i>
+                                    更换
+                                </button>
+                            </div>
+                        `;
+                        vegCategory.appendChild(menuItem);
+                    });
+                    dayMenu.appendChild(vegCategory);
+                }
+                
+                // 炖罐
+                if (currentWeekMenu[day].soup && currentWeekMenu[day].soup.length > 0) {
+                    const soupCategory = document.createElement('div');
+                    soupCategory.className = 'category';
+                    soupCategory.innerHTML = `
+                        <h4>
+                            <i class="fas fa-utensil-spoon"></i>
+                            炖罐 (${currentWeekMenu[day].soup.length}道)
+                        </h4>
+                    `;
+                    
+                    currentWeekMenu[day].soup.forEach((dish, index) => {
+                        const menuItem = document.createElement('div');
+                        menuItem.className = 'menu-item';
+                        menuItem.innerHTML = `
+                            <span>${dish.name}</span>
+                            <div>
+                                <span class="price">${dish.price}</span>
+                                <button class="edit-btn" onclick="openDishModal('${day}', 'soup', '${dish.name}')">
+                                    <i class="fas fa-exchange-alt"></i>
+                                    更换
+                                </button>
+                            </div>
+                        `;
+                        soupCategory.appendChild(menuItem);
+                    });
+                    dayMenu.appendChild(soupCategory);
+                }
+                
+                // 主食
+                if (currentWeekMenu[day].staple && currentWeekMenu[day].staple.length > 0) {
+                    const stapleCategory = document.createElement('div');
+                    stapleCategory.className = 'category';
+                    stapleCategory.innerHTML = `
+                        <h4>
+                            <i class="fas fa-bread-slice"></i>
+                            主食 (${currentWeekMenu[day].staple.length}道)
+                        </h4>
+                    `;
+                    
+                    currentWeekMenu[day].staple.forEach((dish, index) => {
+                        const menuItem = document.createElement('div');
+                        menuItem.className = 'menu-item';
+                        menuItem.innerHTML = `
+                            <span>${dish.name}</span>
+                            <div>
+                                <span class="price">${dish.price}</span>
+                                <button class="edit-btn" onclick="openDishModal('${day}', 'staple', '${dish.name}')">
+                                    <i class="fas fa-exchange-alt"></i>
+                                    更换
+                                </button>
+                            </div>
+                        `;
+                        stapleCategory.appendChild(menuItem);
+                    });
+                    dayMenu.appendChild(stapleCategory);
+                }
+                
+                menuContainer.appendChild(dayMenu);
+            });
+            
+            // 为每日打印按钮添加事件
+            document.querySelectorAll('.print-day-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const day = this.getAttribute('data-day');
+                    printDayMenu(day);
+                });
+            });
+        }
+        
+        // 打开更换菜品模态框
+        function openDishModal(day, category, currentDishName) {
+            currentSelection.day = day;
+            currentSelection.category = category;
+            currentSelection.currentDishName = currentDishName;
+            currentSelection.selectedDish = null;
+            
+            const categoryMap = {
+                'meat': '荤菜',
+                'semiMeat': '半荤菜',
+                'veg': '素菜',
+                'soup': '炖罐',
+                'staple': '主食'
+            };
+            
+            const categoryName = categoryMap[category];
+            const availableDishes = dishes.filter(d => d.category === categoryName);
+            const usedDishes = getUsedDishesForWeek();
+            
+            let selectableDishes = availableDishes;
+            if (category !== 'veg') {
+                selectableDishes = availableDishes.filter(dish => 
+                    !usedDishes.includes(dish.name) || dish.name === currentDishName
+                );
+            }
+            
+            document.getElementById('modal-title').textContent = `更换 ${currentDishName} - 选择${categoryName}`;
+            
+            const optionsContainer = document.getElementById('dish-options');
+            optionsContainer.innerHTML = '';
+            
+            selectableDishes.forEach(dish => {
+                const dishOption = document.createElement('div');
+                dishOption.className = 'dish-option';
+                if (dish.name === currentDishName) {
+                    dishOption.classList.add('selected');
+                    currentSelection.selectedDish = dish;
+                }
+                dishOption.innerHTML = `
+                    <div><strong>${dish.name}</strong></div>
+                    <span class="price">${dish.price}</span>
+                `;
+                dishOption.addEventListener('click', () => {
+                    document.querySelectorAll('.dish-option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    dishOption.classList.add('selected');
+                    currentSelection.selectedDish = dish;
+                });
+                optionsContainer.appendChild(dishOption);
+            });
+            
+            document.getElementById('dish-modal').style.display = 'flex';
+        }
+        
+        // 获取本周已使用的菜品（素菜除外）
+        function getUsedDishesForWeek() {
+            const usedDishes = [];
+            const weekDays = ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'];
+            
+            weekDays.forEach(day => {
+                if (currentWeekMenu[day]) {
+                    currentWeekMenu[day].meat.forEach(dish => usedDishes.push(dish.name));
+                    currentWeekMenu[day].semiMeat.forEach(dish => usedDishes.push(dish.name));
+                    currentWeekMenu[day].soup.forEach(dish => usedDishes.push(dish.name));
+                    currentWeekMenu[day].staple.forEach(dish => usedDishes.push(dish.name));
+                }
+            });
+            
+            return usedDishes;
+        }
+        
+        // 替换菜品
+        function replaceDish() {
+            const { day, category, currentDishName, selectedDish } = currentSelection;
+            
+            if (selectedDish && selectedDish.name !== currentDishName) {
+                const dishIndex = currentWeekMenu[day][category].findIndex(d => d.name === currentDishName);
+                if (dishIndex !== -1) {
+                    currentWeekMenu[day][category][dishIndex] = selectedDish;
+                    renderCurrentWeekMenu();
+                    saveData();
+                    alert('菜品已更换！');
+                }
+            }
+        }
+        
+        // 初始化当前周菜谱
+        function initializeCurrentWeekMenu() {
+            if (Object.keys(currentWeekMenu).length === 0) {
+                generateWeeklyMenu();
+            } else {
+                renderCurrentWeekMenu();
+            }
+        }
+        
+        // 保存菜品数量配置
+        function saveDishCountConfig() {
+            dishCountConfig = {
+                meat: parseInt(document.getElementById('meat-count').value) || 6,
+                semiMeat: parseInt(document.getElementById('semi-meat-count').value) || 7,
+                veg: parseInt(document.getElementById('veg-count').value) || 5,
+                soup: parseInt(document.getElementById('soup-count').value) || 3,
+                staple: parseInt(document.getElementById('staple-count').value) || 1
+            };
+            
+            saveData();
+            showSaveIndicator();
+            alert('菜品数量配置已保存！');
+        }
+        
+        // 显示保存提示
+        function showSaveIndicator() {
+            const indicator = document.getElementById('save-indicator');
+            indicator.classList.add('show');
+            
+            setTimeout(() => {
+                indicator.classList.remove('show');
+            }, 2000);
+        }
+        
         // 初始化模态框事件
         function initModalEvents() {
             const modal = document.getElementById('dish-modal');
@@ -2652,7 +2669,6 @@
                 }
             });
             
-            // 点击模态框外部关闭
             window.addEventListener('click', (e) => {
                 if (e.target === modal) {
                     modal.style.display = 'none';
@@ -2677,7 +2693,60 @@
                 }
             });
         }
-
+        
+        // 更新周日期显示
+        function updateWeekDateDisplay() {
+            const currentDate = new Date();
+            const startOfWeek = new Date(currentDate);
+            startOfWeek.setDate(currentDate.getDate() - currentDate.getDay() + 1);
+            
+            const endOfWeek = new Date(startOfWeek);
+            endOfWeek.setDate(startOfWeek.getDate() + 6);
+            
+            const formatDate = (date) => {
+                return `${date.getMonth() + 1}月${date.getDate()}日`;
+            };
+            
+            const weekTitle = `本周菜谱 (${formatDate(startOfWeek)} - ${formatDate(endOfWeek)})`;
+            document.getElementById('current-week-title').textContent = weekTitle;
+        }
+        
+        // 打印单日菜单
+        function printDayMenu(day) {
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>${day} 菜单</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 20px; }
+                            h2 { color: #333; }
+                            h3 { color: #666; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
+                            p { margin: 5px 0; }
+                        </style>
+                    </head>
+                    <body>
+                        <h2>${day} 菜单</h2>
+                        <p>日期: ${new Date().toLocaleDateString('zh-CN')}</p>
+                        ${currentWeekMenu[day] ? `
+                            <h3>荤菜</h3>
+                            ${currentWeekMenu[day].meat.map(dish => `<p>${dish.name} - ${dish.price}</p>`).join('')}
+                            <h3>半荤菜</h3>
+                            ${currentWeekMenu[day].semiMeat.map(dish => `<p>${dish.name} - ${dish.price}</p>`).join('')}
+                            <h3>素菜</h3>
+                            ${currentWeekMenu[day].veg.map(dish => `<p>${dish.name} - ${dish.price}</p>`).join('')}
+                            <h3>炖罐</h3>
+                            ${currentWeekMenu[day].soup.map(dish => `<p>${dish.name} - ${dish.price}</p>`).join('')}
+                            <h3>主食</h3>
+                            ${currentWeekMenu[day].staple.map(dish => `<p>${dish.name} - ${dish.price}</p>`).join('')}
+                        ` : '<p>暂无菜单数据</p>'}
+                    </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+        
         // 初始化导入导出功能
         function initImportExport() {
             // 导出数据
@@ -2698,7 +2767,7 @@
             // 初始化导入密码验证
             initImportPasswordVerification();
         }
-
+        
         // 初始化导入密码验证
         function initImportPasswordVerification() {
             const passwordModal = document.getElementById('import-password-modal');
@@ -2749,7 +2818,7 @@
             // 文件选择变化事件
             document.getElementById('import-file').addEventListener('change', importData);
         }
-
+        
         // 导出菜品数据
         function exportData() {
             const dataStr = JSON.stringify(dishes, null, 2);
@@ -2766,7 +2835,7 @@
             
             alert('菜品数据已成功导出！');
         }
-
+        
         // 导入菜品数据
         function importData(event) {
             const file = event.target.files[0];
@@ -2805,7 +2874,7 @@
             };
             reader.readAsText(file);
         }
-
+        
         // 初始化打印导出功能
         function initPrintExport() {
             // 打印整周菜单
@@ -2813,13 +2882,16 @@
             
             // 导出为Excel
             document.getElementById('export-excel').addEventListener('click', exportToExcel);
+            
+            // 打印预览
+            document.getElementById('preview-print').addEventListener('click', showPrintPreview);
         }
-
+        
         // 打印整周菜单
         function printWeeklyMenu() {
             window.print();
         }
-
+        
         // 导出为Excel
         function exportToExcel() {
             try {
@@ -2908,7 +2980,7 @@
                 alert('导出Excel文件失败，请重试');
             }
         }
-
+        
         // 初始化批量导入导出功能
         function initBatchImportExport() {
             // 批量导入
@@ -2925,7 +2997,7 @@
             // 复制到剪贴板
             document.getElementById('copy-export-btn').addEventListener('click', copyToClipboard);
         }
-
+        
         // 批量导入菜品
         function batchImportDishes() {
             const importData = document.getElementById('batch-import-data').value.trim();
@@ -3001,7 +3073,7 @@
                 console.error('批量导入错误:', error);
             }
         }
-
+        
         // 解析CSV数据
         function parseCSV(csvData) {
             const lines = csvData.trim().split('\n');
@@ -3042,7 +3114,7 @@
             
             return result;
         }
-
+        
         // 批量导出菜品
         function batchExportDishes() {
             const exportFormat = document.querySelector('input[name="export-format"]:checked').value;
@@ -3076,7 +3148,7 @@
             
             alert(`菜品数据已成功导出为${exportFormat.toUpperCase()}格式！`);
         }
-
+        
         // 转换为CSV格式
         function convertToCSV(data) {
             const headers = ['菜品名称', '价格', '类别'];
@@ -3093,7 +3165,7 @@
             
             return csvRows.join('\n');
         }
-
+        
         // 复制到剪贴板
         function copyToClipboard() {
             const exportFormat = document.querySelector('input[name="export-format"]:checked').value;
@@ -3113,7 +3185,7 @@
                 alert('复制到剪贴板失败，请手动复制');
             });
         }
-
+        
         // 初始化CSV文件上传功能
         function initCSVUpload() {
             const uploadArea = document.getElementById('csv-upload-area');
@@ -3155,7 +3227,7 @@
                 }
             });
         }
-
+        
         // 处理CSV文件
         function handleCSVFile(file) {
             if (file.size > 5 * 1024 * 1024) {
@@ -3204,7 +3276,7 @@
             };
             reader.readAsText(file);
         }
-
+        
         // 初始化密码验证功能
         function initPasswordVerification() {
             const passwordModal = document.getElementById('password-modal');
@@ -3252,7 +3324,7 @@
                 }
             });
         }
-
+        
         // 重置为默认数据（需要密码验证）
         function resetData() {
             if (confirm('确定要重置为默认菜品数据吗？这将丢失所有自定义添加的菜品。')) {
@@ -3262,6 +3334,108 @@
                 alert('已重置为默认菜品数据！');
             }
         }
+        
+        // 初始化打印预览功能
+        function initPrintPreview() {
+            document.getElementById('print-from-preview').addEventListener('click', function() {
+                window.print();
+            });
+            document.getElementById('close-preview').addEventListener('click', function() {
+                document.getElementById('print-preview-modal').style.display = 'none';
+            });
+        }
+        
+        // 显示打印预览
+        function showPrintPreview() {
+            const previewContent = document.getElementById('print-preview-content');
+            const currentWeekMenuElement = document.getElementById('current-week-menu');
+            
+            // 克隆菜单内容
+            const menuClone = currentWeekMenuElement.cloneNode(true);
+            
+            // 移除不需要在打印中显示的元素
+            const buttons = menuClone.querySelectorAll('.btn, .edit-btn, .add-custom-dish-btn, .day-menu-actions');
+            buttons.forEach(button => {
+                button.remove();
+            });
+            
+            // 更新预览内容
+            previewContent.innerHTML = '';
+            previewContent.appendChild(menuClone);
+            
+            // 显示预览模态框
+            document.getElementById('print-preview-modal').style.display = 'flex';
+        }
+        
+        // 初始化系统设置密码验证
+        function initSettingsPasswordVerification() {
+            const passwordModal = document.getElementById('settings-password-modal');
+            const closeBtn = document.getElementById('close-settings-password-modal');
+            const cancelBtn = document.getElementById('cancel-settings-password');
+            const confirmBtn = document.getElementById('confirm-settings-password');
+            const passwordInput = document.getElementById('settings-admin-password');
+            const passwordError = document.getElementById('settings-password-error');
+            
+            // 关闭模态框
+            closeBtn.addEventListener('click', () => {
+                passwordModal.style.display = 'none';
+                passwordInput.value = '';
+                passwordError.style.display = 'none';
+            });
+            
+            cancelBtn.addEventListener('click', () => {
+                passwordModal.style.display = 'none';
+                passwordInput.value = '';
+                passwordError.style.display = 'none';
+            });
+            
+            // 确认密码
+            confirmBtn.addEventListener('click', () => {
+                const password = passwordInput.value.trim();
+                
+                if (password === ADMIN_PASSWORD) {
+                    // 密码正确，保存系统设置
+                    saveSystemSettings();
+                    passwordModal.style.display = 'none';
+                    passwordInput.value = '';
+                    passwordError.style.display = 'none';
+                } else {
+                    // 密码错误
+                    passwordError.style.display = 'block';
+                    passwordInput.value = '';
+                    passwordInput.focus();
+                }
+            });
+            
+            // 按Enter键确认
+            passwordInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    confirmBtn.click();
+                }
+            });
+        }
+        
+        // 保存系统设置
+        function saveSystemSettings() {
+            const systemName = document.getElementById('system-name').value.trim();
+            
+            if (systemName) {
+                systemSettings.systemName = systemName;
+                document.getElementById('system-title').textContent = systemName;
+                document.title = systemName;
+                
+                saveData();
+                showSaveIndicator();
+                alert('系统设置已保存！');
+            } else {
+                alert('请输入系统名称！');
+            }
+        }
+        
+        // 页面加载完成后初始化认证系统
+        document.addEventListener('DOMContentLoaded', function() {
+            initAuth();
+        });
     </script>
 </body>
 </html>
